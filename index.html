@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metal Weight & Cost Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+        h2 { color: #1a73e8; text-align: center; margin-bottom: 25px; }
+        .input-row { display: flex; gap: 10px; margin-bottom: 15px; }
+        .input-group { flex: 1; margin-bottom: 15px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #444; font-size: 14px; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e4e8;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        input:focus { border-color: #1a73e8; outline: none; }
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:active { transform: scale(0.98); background-color: #1557b0; }
+        .results-container {
+            margin-top: 25px;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+            background-color: #fafafa;
+            border-radius: 0 0 15px 15px;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 10px;
+        }
+        .result-label { color: #666; font-size: 14px; }
+        .result-value { font-size: 20px; font-weight: bold; color: #333; }
+        .total-cost { color: #d93025; font-size: 24px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Metal Estimator</h2>
+    
+    <div class="input-group">
+        <label>Select Material</label>
+        <select id="density">
+            <option value="7.85">Steel (Mild)</option>
+            <option value="8.00">Stainless Steel</option>
+            <option value="2.70">Aluminum</option>
+            <option value="8.96">Copper</option>
+            <option value="8.50">Brass</option>
+        </select>
+    </div>
+
+    <div class="input-row">
+        <div class="input-group">
+            <label>Length (mm)</label>
+            <input type="number" id="length" step="any" placeholder="0">
+        </div>
+        <div class="input-group">
+            <label>Width (mm)</label>
+            <input type="number" id="width" step="any" placeholder="0">
+        </div>
+    </div>
+
+    <div class="input-row">
+        <div class="input-group">
+            <label>Thickness (mm)</label>
+            <input type="number" id="thickness" step="any" placeholder="0">
+        </div>
+        <div class="input-group">
+            <label>Rate (per kg)</label>
+            <input type="number" id="rate" step="any" placeholder="0.00">
+        </div>
+    </div>
+
+    <button type="button" id="calcBtn">Calculate Total</button>
+
+    <div class="results-container">
+        <div class="result-item">
+            <span class="result-label">Total Weight:</span>
+            <span id="weight-result" class="result-value">0.00 kg</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Estimated Cost:</span>
+            <span id="cost-result" class="result-value total-cost">0.00</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Using an event listener is more reliable than "onclick" in HTML
+    document.getElementById('calcBtn').addEventListener('click', function() {
+        // Get values and force them to be numbers
+        const l = parseFloat(document.getElementById('length').value);
+        const w = parseFloat(document.getElementById('width').value);
+        const t = parseFloat(document.getElementById('thickness').value);
+        const d = parseFloat(document.getElementById('density').value);
+        const r = parseFloat(document.getElementById('rate').value) || 0;
+
+        // Validation check
+        if (isNaN(l) || isNaN(w) || isNaN(t) || l <= 0 || w <= 0 || t <= 0) {
+            alert("Please enter valid positive numbers for Length, Width, and Thickness.");
+            return;
+        }
+
+        // Calculation: (L * W * T * Density) / 1,000,000
+        const weightKg = (l * w * t * d) / 1000000;
+        const totalCost = weightKg * r;
+
+        // Update UI
+        document.getElementById('weight-result').innerText = weightKg.toFixed(2) + " kg";
+        document.getElementById('cost-result').innerText = totalCost.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        
+        console.log("Calculation successful:", weightKg, "kg");
+    });
+</script>
+
+</body>
+</html>
